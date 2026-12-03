@@ -2,6 +2,15 @@
 
 Nền tảng trò chơi trắc nghiệm tương tác thời gian thực (kiểu **Blooket Gold Quest**), thiết kế đa năng để tái sử dụng cho **mọi môn học, lớp học, buổi thuyết trình hoặc sự kiện** chỉ bằng cách kéo-thả file câu hỏi `.txt`.
 
+![GOLD QUEST — Giao diện Đường Đua Kho Báu trực tiếp](docs/images/demo-host-arena.jpg)
+
+## Demo Giao Diện Web App
+
+| Sảnh chờ Chủ phòng & Thả cảm xúc trực tiếp (`/host`) | Trải nghiệm Người chơi trên Điện thoại (`/`) |
+| :---: | :---: |
+| ![Sảnh chờ Chủ phòng GOLD QUEST](docs/images/demo-host-lobby.jpg) | ![Giao diện Điện thoại GOLD QUEST](docs/images/demo-player-mobile.jpg) |
+| *Mã PIN 6 số, mã QR động, nạp file `.txt`, thả cảm xúc bay lên màn chiếu* | *4 khối đáp án 3D, Rương gỗ hoạt hình mở thưởng/bẫy, Meme & Bục Vinh Danh* |
+
 ## Tính năng nổi bật
 - **Đa phòng (Multi-room) + Mã QR động + Chủ đề tùy chọn**: Tạo phòng 6 số PIN, đặt tên chủ đề buổi chơi trực tiếp trên `/host`, quét mã QR vào chơi ngay trên điện thoại.
 - **Nạp câu hỏi động từ file `.txt` (không hardcode dữ liệu)**: Kéo-thả file `.txt` ngay tại sảnh `/host` (hỗ trợ cả Bảng đáp án cuối file lẫn `Đáp án: A` / `*A.` dưới mỗi câu; có nút tải file mẫu `/api/sample-txt`).
