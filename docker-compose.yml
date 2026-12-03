@@ -1,0 +1,33 @@
+services:
+  gold-quest:
+    image: ${APP_IMAGE:-ghcr.io/phuocntme/gold-quest:latest}
+    container_name: gold-quest
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-5002}:5002"
+    environment:
+      - NODE_ENV=production
+      - PORT=5002
+      - PUBLIC_URL=${PUBLIC_URL:-}
+      - HOST_KEY=${HOST_KEY:-}
+      - DEFAULT_QUESTIONS_FILE=${DEFAULT_QUESTIONS_FILE:-}
+    # (Tùy chọn) Mở comment 2 dòng dưới để nạp file .txt câu hỏi từ máy host:
+    # volumes:
+    #   - ./questions:/app/questions:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

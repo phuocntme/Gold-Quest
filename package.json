@@ -1,0 +1,22 @@
+{
+  "name": "gold-quest",
+  "version": "2.0.0",
+  "description": "GOLD QUEST — Nền tảng trò chơi trắc nghiệm tương tác thời gian thực đa năng (nạp câu hỏi động từ file .txt).",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test/e2e.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}

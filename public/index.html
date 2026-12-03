@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tham Gia — GOLD QUEST</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232563eb'/%3E%3Crect x='12' y='22' width='40' height='28' rx='7' fill='%23b45309' stroke='%231e293b' stroke-width='4'/%3E%3Crect x='12' y='22' width='40' height='12' rx='5' fill='%23f59e0b' stroke='%231e293b' stroke-width='4'/%3E%3Crect x='27' y='29' width='10' height='10' rx='3' fill='%23fde047' stroke='%231e293b' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/style.css?v=2.0.2" />
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="toast-stack" class="toast-stack"></div>
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🪙</div>
+      <div>
+        <div class="brand-title">GOLD QUEST</div>
+        <div id="player-brand-sub" class="brand-sub hidden"></div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="header-clock-pill" class="pill pill-gold hidden">⏱ <strong id="header-clock">05:00</strong></span>
+      <button id="btn-p-mute" class="btn btn-secondary btn-sm" type="button" aria-label="Bật hoặc tắt âm thanh">🔊</button>
+    </div>
+  </header>
+
+  <main class="player-container">
+    <!-- HUD suốt trận đấu -->
+    <div id="player-hud" class="player-hud hidden">
+      <div id="hud-gold-chip" class="hud-chip hud-chip-gold">
+        <div class="hud-chip-label">Vàng của bạn</div>
+        <div id="hud-gold" class="hud-chip-val">0 🪙</div>
+      </div>
+      <div class="hud-chip">
+        <div class="hud-chip-label">Thứ hạng</div>
+        <div id="hud-rank" class="hud-chip-val">#1 / 1</div>
+      </div>
+      <div id="hud-streak-chip" class="hud-chip hud-chip-streak">
+        <div class="hud-chip-label">Chuỗi đúng</div>
+        <div id="hud-streak" class="hud-chip-val">0</div>
+      </div>
+      <div class="hud-chip">
+        <div class="hud-chip-label">Trang bị</div>
+        <div id="hud-shield" class="hud-chip-val">Trống</div>
+      </div>
+    </div>
+
+    <!-- View 1: Join -->
+    <section id="p-view-join" class="card">
+      <h2 class="join-title neon-title">Tham gia săn Kho Báu</h2>
+      <p class="section-subtitle">
+        Nhập mã PIN trên màn chiếu và chọn biệt danh của bạn
+      </p>
+
+      <form id="join-form" class="join-form">
+        <div class="field">
+          <label for="input-pin">Mã PIN phòng (6 số)</label>
+          <input id="input-pin" class="input" type="text" inputmode="numeric" maxlength="6" placeholder="Ví dụ: 482915" required />
+        </div>
+
+        <div class="field">
+          <label for="input-name">Tên hiển thị của bạn</label>
+          <input id="input-name" class="input" type="text" maxlength="24" placeholder="Nhập tên hoặc MSSV..." required />
+        </div>
+
+        <div class="field">
+          <div id="avatar-picker-label" class="field-label">Chọn biểu tượng nhà thám hiểm</div>
+          <div id="avatar-grid" class="avatar-grid" role="group" aria-labelledby="avatar-picker-label"></div>
+        </div>
+
+        <div id="join-error" class="error-msg hidden"></div>
+
+        <button id="btn-join" class="btn btn-primary btn-lg btn-full" type="submit">
+          ⚔️ Vào Đấu Trường
+        </button>
+      </form>
+
+      <div class="join-footer">
+        <a href="/host" class="join-host-link">
+          Bạn là người thuyết trình? Mở màn hình Chủ phòng (/host) →
+        </a>
+      </div>
+    </section>
+
+    <!-- View 2: Lobby Wait -->
+    <section id="p-view-lobby" class="card lobby-wait-card hidden">
+      <div id="p-lobby-avatar" class="lobby-wait-avatar">🌟</div>
+      <h2 id="p-lobby-name" class="lobby-wait-name">...</h2>
+      <div class="pill pill-gold lobby-wait-pin">Phòng PIN: <strong id="p-lobby-pin">------</strong></div>
+      <div id="p-lobby-topic" class="pill lobby-topic-pill hidden"></div>
+      <p class="lobby-wait-desc">
+        Đã sẵn sàng! Chờ chủ phòng bấm <strong>Khai Cuộc</strong> để bắt đầu mở rương săn Vàng.
+      </p>
+      <div class="pill lobby-wait-count">👥 Đang có <strong id="p-lobby-count">1</strong> người</div>
+      <div class="lobby-react-box">
+        <div class="lobby-react-label">🎉 Thả cảm xúc bay lên màn chiếu trong lúc chờ!</div>
+        <div id="lobby-react-bar" class="lobby-react-bar">
+          <button class="react-btn" type="button" data-react="🔥" aria-label="Thả lửa">🔥</button>
+          <button class="react-btn" type="button" data-react="😂" aria-label="Thả cười">😂</button>
+          <button class="react-btn" type="button" data-react="⚡" aria-label="Thả tia sét">⚡</button>
+          <button class="react-btn" type="button" data-react="👀" aria-label="Thả hóng">👀</button>
+          <button class="react-btn" type="button" data-react="👑" aria-label="Thả vương miện">👑</button>
+          <button class="react-btn" type="button" data-react="🎉" aria-label="Thả pháo giấy">🎉</button>
+        </div>
+      </div>
+      <button id="btn-leave-room" class="btn btn-secondary btn-sm btn-leave-room" type="button">
+        Đổi phòng / Thoát
+      </button>
+    </section>
+
+    <!-- View 3: Countdown -->
+    <section id="p-view-countdown" class="card cd-card hidden">
+      <span class="pill pill-gold">SẮP KHAI CUỘC</span>
+      <h2 class="cd-title neon-title">Chuẩn bị trả lời &amp; mở rương!</h2>
+      <div id="p-cd-num" class="big-countdown player-cd-num">3</div>
+    </section>
+
+    <!-- View 4: Question -->
+    <section id="p-view-question" class="hidden">
+      <div class="card q-card">
+        <div class="q-card-header">
+          <span id="p-q-cat" class="pill pill-theory">Lý thuyết</span>
+          <span class="q-hint">Đúng: Mở rương 🎁 • Sai: -100 🪙</span>
+        </div>
+        <div id="p-q-text" class="q-text">...</div>
+        <div id="p-question-meme" class="meme-box meme-question hidden">
+          <img id="p-question-meme-img" class="meme-img meme-img-sm" alt="Meme câu hỏi" />
+          <div id="p-question-meme-cap" class="meme-caption"></div>
+        </div>
+      </div>
+
+      <div id="p-options-wrap" class="player-options">
+        <button class="option-card opt-0" type="button" data-opt="0">
+          <div class="option-shape">▲</div>
+          <div class="option-text">A</div>
+        </button>
+        <button class="option-card opt-1" type="button" data-opt="1">
+          <div class="option-shape">◆</div>
+          <div class="option-text">B</div>
+        </button>
+        <button class="option-card opt-2" type="button" data-opt="2">
+          <div class="option-shape">●</div>
+          <div class="option-text">C</div>
+        </button>
+        <button class="option-card opt-3" type="button" data-opt="3">
+          <div class="option-shape">■</div>
+          <div class="option-text">D</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- View 5: Wrong Answer Cooldown -->
+    <section id="p-view-wrong" class="card wrong-card hidden">
+      <div class="wrong-icon">❌</div>
+      <h2 class="wrong-title">Chưa chính xác!</h2>
+      <div id="p-wrong-penalty" class="wrong-penalty"></div>
+      <div id="p-wrong-meme" class="meme-box meme-wrong hidden">
+        <img id="p-wrong-meme-img" class="meme-img" alt="Meme phản ứng khi trả lời sai" />
+        <div id="p-wrong-meme-cap" class="meme-caption"></div>
+      </div>
+      <p class="wrong-correct" id="p-wrong-correct"></p>
+      <p class="wrong-exp" id="p-wrong-exp"></p>
+      <div class="pill pill-gold wrong-cd-pill">
+        ⏳ Câu tiếp theo mở sau <strong id="p-wrong-cd">2</strong>s...
+      </div>
+    </section>
+
+    <!-- View 6: Pick 1 of 3 Chests -->
+    <section id="p-view-chests" class="card chests-card hidden">
+      <div class="pill pill-gold">✓ CHÍNH XÁC!</div>
+      <h2 class="chests-title neon-title">Chọn 1 trong 3 Rương Bí Ẩn!</h2>
+      <p class="chests-sub">
+        Ẩn sau 3 rương có Vàng lớn, Nhân Đôi, Cướp/Hoán Đổi nhưng cũng có Bẫy trừ điểm 💣!
+      </p>
+
+      <div id="p-correct-meme" class="meme-box meme-correct hidden">
+        <img id="p-correct-meme-img" class="meme-img" alt="Meme chúc mừng trả lời đúng" />
+        <div id="p-correct-meme-cap" class="meme-caption"></div>
+      </div>
+
+      <div id="chest-grid" class="chest-grid"></div>
+
+      <div id="chest-outcome-box" class="chest-outcome-box hidden">
+        <div id="p-chest-result-meme" class="meme-box hidden">
+          <img id="p-chest-result-meme-img" class="meme-img" alt="Meme kết quả mở rương" />
+          <div id="p-chest-result-meme-cap" class="meme-caption"></div>
+        </div>
+        <div id="chest-outcome-text" class="chest-outcome-text"></div>
+        <button id="btn-chest-continue" class="btn btn-primary btn-full" type="button">
+          Tiếp tục câu tiếp theo →
+        </button>
+      </div>
+    </section>
+
+    <!-- View 7: Pick Target (Steal / Swap) -->
+    <section id="p-view-target" class="card hidden">
+      <div class="target-header">
+        <div id="target-action-icon" class="target-icon">🥷</div>
+        <h2 id="target-action-title" class="neon-title">Chọn mục tiêu Đột Kích!</h2>
+        <p id="target-action-sub" class="target-sub"></p>
+      </div>
+      <div id="p-target-meme" class="meme-box meme-target hidden">
+        <img id="p-target-meme-img" class="meme-img" alt="Meme hành động tương tác" />
+        <div id="p-target-meme-cap" class="meme-caption"></div>
+      </div>
+      <div id="target-list" class="target-list"></div>
+      <div id="target-result-box" class="target-result-box hidden">
+        <div id="target-result-text" class="target-result-text"></div>
+        <button id="btn-target-continue" class="btn btn-primary btn-full" type="button">
+          Tiếp tục săn Vàng →
+        </button>
+      </div>
+    </section>
+
+    <!-- View 8: Final Podium -->
+    <section id="p-view-podium" class="card podium-card hidden">
+      <div class="podium-trophy">🏆</div>
+      <h2 class="neon-title">Kết Thúc Cuộc Săn Kho Báu!</h2>
+      <div id="p-final-title" class="pill pill-gold podium-player-title">Vua Săn Kho Báu</div>
+
+      <div class="summary-stats podium-stats-grid">
+        <div class="stat-box">
+          <div id="p-final-rank" class="stat-value">#1</div>
+          <div class="stat-label">Thứ hạng</div>
+        </div>
+        <div class="stat-box">
+          <div id="p-final-gold" class="stat-value">0 🪙</div>
+          <div class="stat-label">Tổng Vàng</div>
+        </div>
+      </div>
+
+      <p id="p-final-stats" class="podium-stats-text"></p>
+
+      <button id="btn-play-new-room" class="btn btn-secondary btn-full" type="button">
+        Tham gia phòng khác
+      </button>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/sound.js?v=2.0.2"></script>
+  <script src="/js/confetti.js?v=2.0.2"></script>
+  <script src="/js/memes.js?v=2.0.2"></script>
+  <script src="/js/player.js?v=2.0.2"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+services:
+  gold-quest:
+    build: .
+    image: ghcr.io/phuocntme/gold-quest:latest
+    container_name: gold-quest
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-5002}:5002"
+    environment:
+      - NODE_ENV=production
+      - PORT=5002
+      - PUBLIC_URL=${PUBLIC_URL:-}
+      - HOST_KEY=${HOST_KEY:-}
+      - DEFAULT_QUESTIONS_FILE=${DEFAULT_QUESTIONS_FILE:-}

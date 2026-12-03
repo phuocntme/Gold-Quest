@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chủ Phòng — GOLD QUEST</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232563eb'/%3E%3Crect x='12' y='22' width='40' height='28' rx='7' fill='%23b45309' stroke='%231e293b' stroke-width='4'/%3E%3Crect x='12' y='22' width='40' height='12' rx='5' fill='%23f59e0b' stroke='%231e293b' stroke-width='4'/%3E%3Crect x='27' y='29' width='10' height='10' rx='3' fill='%23fde047' stroke='%231e293b' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/style.css?v=2.0.2" />
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="lobby-react-stage" class="lobby-react-stage" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🪙</div>
+      <div>
+        <div class="brand-title">GOLD QUEST</div>
+        <div id="host-brand-sub" class="brand-sub hidden"></div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="host-pin-pill" class="pill pill-gold hidden">PIN: <strong id="topbar-pin">------</strong></span>
+      <button id="btn-mute" class="btn btn-secondary btn-sm" type="button">🔊 Âm thanh: Bật</button>
+      <button id="btn-new-room" class="btn btn-secondary btn-sm hidden" type="button">➕ Phòng mới</button>
+    </div>
+  </header>
+
+  <main class="host-container">
+    <!-- Host Auth -->
+    <section id="view-host-auth" class="card auth-card hidden">
+      <h2 class="auth-title neon-title">Xác thực Người thuyết trình</h2>
+      <p class="auth-desc">
+        Server đang bật mã bảo vệ tạo phòng (<code>HOST_KEY</code>). Vui lòng nhập mã để mở phòng mới.
+      </p>
+      <form id="host-auth-form" onsubmit="return false;">
+        <label for="input-host-username" hidden class="hidden">Tài khoản Chủ phòng</label>
+        <input id="input-host-username" type="text" name="username" value="host" autocomplete="username" hidden class="hidden" tabindex="-1" />
+        <div class="field">
+          <label for="input-host-key">Mã HOST_KEY</label>
+          <input id="input-host-key" class="input" type="password" autocomplete="current-password" placeholder="Nhập mã bảo vệ..." />
+        </div>
+        <div id="host-auth-error" class="error-msg hidden"></div>
+        <button id="btn-auth-create" class="btn btn-primary btn-full auth-submit" type="submit">
+          Tạo phòng Kho Báu
+        </button>
+      </form>
+    </section>
+
+    <!-- View 1: Lobby -->
+    <section id="view-lobby" class="hidden">
+      <div class="lobby-grid">
+        <div class="card qr-box">
+          <div class="pin-display">
+            <div class="pin-label">Mã PIN Kho Báu</div>
+            <div id="lobby-pin" class="pin-code">------</div>
+          </div>
+
+          <div class="qr-frame">
+            <img id="lobby-qr-img" alt="Mã QR tham gia phòng" src="" />
+          </div>
+
+          <div class="qr-hint">
+            Quét mã QR bằng camera điện thoại hoặc mở link bên dưới để vào cuộc săn Vàng!
+          </div>
+
+          <div class="join-url-box">
+            <label for="input-base-url" class="join-url-label">Link tham gia cho lớp:</label>
+            <div class="join-url-row">
+              <input id="input-base-url" class="input" type="text" aria-label="Link tham gia cho lớp" placeholder="https://domain-cua-ban.com" />
+              <button id="btn-copy-link" class="btn btn-secondary btn-sm" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-main-col">
+          <div class="card">
+            <div class="lobby-header-row">
+              <div>
+                <h2 class="neon-title">Luật chơi &amp; Cài đặt Trận đấu</h2>
+                <p class="section-subtitle">
+                  Tải bộ câu hỏi (.txt) của bạn lên • Hệ thống tự động random câu hỏi &amp; đáp án riêng cho từng người chơi!
+                </p>
+              </div>
+              <div class="start-action-wrap">
+                <button id="btn-start-game" class="btn btn-primary btn-lg" type="button" disabled>
+                  ⚔️ Khai Cuộc Ngay
+                </button>
+                <div id="start-readiness-hint" class="readiness-hint">Chưa có file câu hỏi (.txt)</div>
+              </div>
+            </div>
+
+            <div class="txt-upload-panel">
+              <div class="txt-upload-header">
+                <span class="txt-upload-title">📂 Nạp Bộ Câu Hỏi (.txt)</span>
+                <a class="btn btn-secondary btn-sm" href="/api/sample-txt" download="mau-cau-hoi.txt" style="text-decoration: none;">
+                  📄 Tải file mẫu .txt
+                </a>
+              </div>
+              <label id="txt-dropzone" class="txt-dropzone" for="input-txt-file">
+                <span class="txt-drop-icon">⬆️</span>
+                <span class="txt-drop-main">Kéo thả file .txt vào đây hoặc bấm để chọn file từ máy</span>
+                <span class="txt-drop-sub">Hỗ trợ bảng đáp án cuối file (Câu 1 : A — ...) hoặc ghi "Đáp án: A" / dấu * dưới mỗi câu</span>
+              </label>
+              <input id="input-txt-file" class="txt-file-input" type="file" accept=".txt,text/plain" />
+              <div id="txt-status-box" class="txt-status-box">
+                ⚠️ Chưa nạp bộ câu hỏi. Hãy tải lên file .txt để mở khóa cuộc chơi.
+              </div>
+              <div id="txt-error" class="error-msg hidden"></div>
+            </div>
+
+            <div class="rules-strip">
+              <div class="rule-mini">
+                <div class="rule-mini-head">
+                  <span class="rule-step-badge">01</span>
+                  <span>Đúng / Sai</span>
+                </div>
+                Đúng được mở 1 trong 3 rương • Trả lời sai bị phạt <strong>-100 🪙</strong>!
+              </div>
+              <div class="rule-mini">
+                <div class="rule-mini-head">
+                  <span class="rule-step-badge">02</span>
+                  <span>Lật kèo &amp; Swap</span>
+                </div>
+                Nhân đôi x2, x3, Khiên 🛡️, Cướp 25% 🥷 &amp; Hoán Đổi điểm 🔄!
+              </div>
+              <div class="rule-mini">
+                <div class="rule-mini-head">
+                  <span class="rule-step-badge">03</span>
+                  <span>Coi chừng Bẫy 💣</span>
+                </div>
+                Mở nhầm rương Bẫy có thể mất -120 🪙, -25% hoặc -50% Vàng!
+              </div>
+              <div class="rule-mini">
+                <div class="rule-mini-head">
+                  <span class="rule-step-badge">04</span>
+                  <span>Mưa Vàng 🌟</span>
+                </div>
+                Cả lớp trả lời đúng tích lũy đủ mốc sẽ cùng nhận +150 🪙!
+              </div>
+            </div>
+
+            <div class="field topic-field">
+              <label for="input-room-title">Chủ đề buổi thi / Tên môn học (Tùy chọn — đồng bộ lên màn chiếu &amp; điện thoại)</label>
+              <input id="input-room-title" class="input" type="text" maxlength="60" placeholder="Ví dụ: Ôn tập Giữa kỳ • Nhóm 3 (để trống dùng tiêu đề mặc định)" />
+            </div>
+
+            <div class="settings-grid">
+              <div class="field">
+                <label for="select-pack">Bộ lọc câu hỏi từ file đã nạp</label>
+                <select id="select-pack" class="select" disabled>
+                  <option value="all">Chưa có file câu hỏi (.txt)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="select-duration">Thời lượng trận đấu</label>
+                <select id="select-duration" class="select">
+                  <option value="180">3 phút (Nhanh gọn)</option>
+                  <option value="300" selected>5 phút (Tiêu chuẩn)</option>
+                  <option value="420">7 phút (Kịch tính)</option>
+                  <option value="600">10 phút (Đại chiến)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="select-goal">Điều kiện thắng</label>
+                <select id="select-goal" class="select">
+                  <option value="0">Đua Vàng đến khi hết giờ</option>
+                  <option value="3000">Chạm mốc 3.000 Vàng trước</option>
+                  <option value="5000">Chạm mốc 5.000 Vàng trước</option>
+                  <option value="10000">Chạm mốc 10.000 Vàng trước</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="toggle-chip" for="chk-unity">
+              <input id="chk-unity" class="custom-switch" type="checkbox" checked />
+              <span>Bật sự kiện "🌟 Mưa Vàng Chung Sức" (+150 Vàng cho cả phòng mỗi khi tích lũy đủ lượt đúng)</span>
+            </label>
+            <label class="toggle-chip" for="chk-memes">
+              <input id="chk-memes" class="custom-switch" type="checkbox" checked />
+              <span>Bật "😂 Meme tương tác vui nhộn" (hiển thị trên câu hỏi, sau khi trả lời &amp; lúc mở rương)</span>
+            </label>
+            <div id="lobby-error" class="error-msg hidden"></div>
+          </div>
+
+          <div class="card">
+            <div class="players-header-row">
+              <h3>Nhà Thám Hiểm đã sẵn sàng (<span id="lobby-player-count">0</span>)</h3>
+              <span class="pill">Bấm ✕ để mời ra nếu cần</span>
+            </div>
+            <div id="lobby-players-grid" class="players-grid">
+              <div class="player-empty">
+                Đang chờ các bạn quét mã QR hoặc nhập mã PIN để vào sảnh...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Countdown -->
+    <section id="view-countdown" class="center-stage hidden">
+      <div id="host-countdown-pill" class="pill pill-gold countdown-pill">GOLD QUEST</div>
+      <h1 class="countdown-title neon-title">Chuẩn Bị Săn Vàng!</h1>
+      <div id="cd-number" class="big-countdown">3</div>
+      <p class="countdown-desc">
+        Trả lời càng chính xác càng mở được nhiều rương! Coi chừng bị đối thủ Đột Kích hoặc Hoán Đổi ở phút cuối!
+      </p>
+    </section>
+
+    <!-- View 3: Playing Arena -->
+    <section id="view-playing" class="hidden">
+      <div class="arena-hud">
+        <div class="hud-clock">⏱ <span id="arena-timer">05:00</span></div>
+
+        <div id="arena-unity-box" class="unity-meter-box">
+          <div class="unity-header-row">
+            <span>🌟 Tiến độ Mưa Vàng Chung Sức (+150 🪙 cho cả phòng)</span>
+            <span id="arena-unity-text">0 / 6 câu đúng</span>
+          </div>
+          <div class="unity-track">
+            <div id="arena-unity-fill" class="unity-fill"></div>
+          </div>
+        </div>
+
+        <div class="arena-actions">
+          <span id="arena-goal-pill" class="pill pill-gold">Đua hết giờ</span>
+          <button id="btn-end-game" class="btn btn-danger" type="button">⏹ Kết thúc &amp; Trao giải</button>
+        </div>
+      </div>
+
+      <div class="arena-columns">
+        <div class="card">
+          <div class="arena-card-head">
+            <h2 class="arena-title neon-title">🏆 Đường Đua Kho Báu (Top 10)</h2>
+            <span class="pill">Tổng: <strong id="arena-player-total">0</strong> người</span>
+          </div>
+          <div id="gold-race-list" class="gold-race-list"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="arena-title neon-title">⚡ Chiến Báo Thời Gian Thực</h2>
+          <div id="battle-feed" class="feed-list">
+            <div class="player-empty">Đang chờ những pha mở rương đầu tiên...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 4: Podium & Knowledge Review -->
+    <section id="view-podium" class="card hidden">
+      <div class="podium-header">
+        <span id="podium-reason-pill" class="pill pill-gold">TỔNG KẾT CUỘC ĐUA KHO BÁU</span>
+        <h1 class="podium-title neon-title">👑 Vinh Danh Vua Kho Báu 👑</h1>
+      </div>
+
+      <div class="tabs-bar">
+        <button id="tab-btn-podium" class="btn btn-primary btn-sm" type="button">🏆 Bục Vinh Danh &amp; Bảng Điểm</button>
+        <button id="tab-btn-review" class="btn btn-secondary btn-sm" type="button">💡 Góc Chốt Kiến Thức Lớp Học</button>
+      </div>
+
+      <div id="tab-panel-podium">
+        <div id="podium-stage" class="podium-stage"></div>
+
+        <div class="summary-stats">
+          <div class="stat-box">
+            <div id="sum-players" class="stat-value">0</div>
+            <div class="stat-label">Nhà thám hiểm</div>
+          </div>
+          <div class="stat-box">
+            <div id="sum-gold" class="stat-value">0</div>
+            <div class="stat-label">Tổng Vàng khai phá</div>
+          </div>
+          <div class="stat-box">
+            <div id="sum-chests" class="stat-value">0</div>
+            <div class="stat-label">Tổng rương đã mở</div>
+          </div>
+          <div class="stat-box">
+            <div id="sum-accuracy" class="stat-value">0%</div>
+            <div class="stat-label">Độ chính xác cả lớp</div>
+          </div>
+        </div>
+
+        <div class="podium-actions">
+          <button id="btn-download-csv" class="btn btn-success" type="button">📥 Xuất bảng điểm (.CSV)</button>
+          <button id="btn-play-again" class="btn btn-primary" type="button">🔄 Chơi lại ván mới</button>
+        </div>
+
+        <h3 class="podium-list-title">Bảng xếp hạng toàn lớp</h3>
+        <div id="podium-full-list" class="leaderboard-list"></div>
+      </div>
+
+      <div id="tab-panel-review" class="hidden">
+        <p class="review-intro">
+          Các câu hỏi được sắp xếp ưu tiên những câu lớp trả lời sai nhiều nhất lên đầu để nhóm thuyết trình dễ chốt lại kiến thức.
+        </p>
+        <div id="review-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/sound.js?v=2.0.2"></script>
+  <script src="/js/confetti.js?v=2.0.2"></script>
+  <script src="/js/host.js?v=2.0.2"></script>
+</body>
+</html>
